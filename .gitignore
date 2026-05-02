@@ -1,0 +1,27 @@
+# Secrets — NEVER commit
+.env
+.env.local
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Claude Code local state
+.claude/
+
+# Large binary artefacts that should not be in git
+# (the dataset CSVs are CC BY and small enough to keep; see README)
+*.pdf
