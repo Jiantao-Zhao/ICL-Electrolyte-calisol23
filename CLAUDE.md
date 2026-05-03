@@ -95,11 +95,10 @@ ICL-Electrolyte/
 ├── README.md                  ← public-facing entry point
 ├── ARTICLE.md                 ← Zhihu-style narrative writeup
 ├── RESULTS.md                 ← experiment log
-├── icl_experiment.py          ← main experiment script (see below)
-├── analyze_traces.py, fit_uncertainty_proxy.py, bo_loop.py
-├── data/                      ← calisol23.csv, calisolsmile.csv
+├── scripts/                   ← icl_experiment.py + analyze_traces.py + fit_uncertainty_proxy.py + bo_loop.py
+├── data/                      ← README.md (calisol23.csv NOT in repo — download per data/README.md)
 ├── tests/                     ← test_deepseek_api.py, test_outlier_prompt.py
-└── results/                   ← *.json, *.csv, *.jsonl outputs
+└── results/                   ← *.json, *.csv, *.jsonl outputs (derived from CALiSol-23)
 ```
 
 ---
@@ -115,13 +114,13 @@ pip install openai pandas numpy scikit-learn tqdm
 ### Dry run (inspect prompt, no API call)
 
 ```bash
-python icl_experiment.py --dry_run
+python scripts/icl_experiment.py --dry_run
 ```
 
 ### KNN baseline only
 
 ```bash
-python icl_experiment.py --n_test 200
+python scripts/icl_experiment.py --n_test 200
 ```
 
 ### Full ICL experiment
@@ -129,7 +128,7 @@ python icl_experiment.py --n_test 200
 ```bash
 export DEEPSEEK_API_KEY=sk-...
 
-python icl_experiment.py \
+python scripts/icl_experiment.py \
   --api_key $DEEPSEEK_API_KEY \
   --n_shot 8 \
   --n_test 200 \

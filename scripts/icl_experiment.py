@@ -36,7 +36,7 @@ def _load_dotenv(path: str = ".env") -> None:
             os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
-_load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+_load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
 
 import numpy as np
 import pandas as pd

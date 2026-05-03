@@ -34,25 +34,31 @@ cp .env.example .env
 
 pip install -r requirements.txt
 
-# 2. Sanity-check the API connection
+# 2. Download the CALiSol-23 dataset (we don't redistribute it; see data/README.md)
+#    Place the two files at: data/calisol23.csv and data/calisolsmile.csv
+
+# 3. Sanity-check the API connection
 python tests/test_deepseek_api.py
 
-# 3. Inspect a sample prompt (no API call)
-python icl_experiment.py --dry_run
+# 4. Inspect a sample prompt (no API call)
+python scripts/icl_experiment.py --dry_run
 
-# 4. Run a small batch (≈ 30 minutes for n=20)
-python icl_experiment.py \
+# 5. Run a small batch (≈ 30 minutes for n=20)
+python scripts/icl_experiment.py \
     --n_shot 8 --n_test 20 \
     --selector similarity \
     --max_tokens 32768 \
     --output results/my_run.json
 
-# 5. Mine the reasoning traces for patterns
-python analyze_traces.py results/my_run_traces.jsonl
+# 6. Mine the reasoning traces for patterns
+python scripts/analyze_traces.py results/my_run_traces.jsonl
 
-# 6. Fit + validate the σ-proxy
-python fit_uncertainty_proxy.py results/my_run_traces.jsonl
+# 7. Fit + validate the σ-proxy
+python scripts/fit_uncertainty_proxy.py results/my_run_traces.jsonl
 ```
+
+Run all commands from the **repository root** (the scripts use paths
+relative to it).
 
 > **Reasoning model gotcha.** `deepseek-v4-flash` consumes 5–18 k completion tokens *per query* on hidden reasoning before emitting the final number. The original Ramos-et-al-style script uses `max_tokens=16` — that produces empty `content` and 0% parse rate on a reasoning model. Default in this repo is **32768**, which gives ≥ 99% parse on this dataset.
 
@@ -69,14 +75,16 @@ ICL-Electrolyte/
 ├── requirements.txt                ← Python dependencies
 ├── .env.example                    ← copy to .env, fill DEEPSEEK_API_KEY
 │
-├── icl_experiment.py               ← main runner (KNN + ICL inference, trace saving)
-├── analyze_traces.py               ← regex-based pattern miner over reasoning_content
-├── fit_uncertainty_proxy.py        ← σ-proxy regression + LOO CV
-├── bo_loop.py                      ← BO scaffolding (random / greedy-KNN / UCB-KNN strategies, ICL stub)
+├── scripts/
+│   ├── icl_experiment.py           ← main runner (KNN + ICL inference, trace saving)
+│   ├── analyze_traces.py           ← regex-based pattern miner over reasoning_content
+│   ├── fit_uncertainty_proxy.py    ← σ-proxy regression + LOO CV
+│   └── bo_loop.py                  ← BO scaffolding (random / greedy-KNN / UCB-KNN strategies, ICL stub)
 │
 ├── data/
-│   ├── calisol23.csv               ← cleaned dataset (CC BY)
-│   └── calisolsmile.csv            ← SMILES for salts/solvents
+│   ├── README.md                   ← how to download CALiSol-23 from upstream
+│   ├── calisol23.csv               ← (you fetch this; not redistributed)
+│   └── calisolsmile.csv            ← (you fetch this; not redistributed)
 │
 ├── tests/
 │   ├── test_deepseek_api.py        ← single-call connectivity test

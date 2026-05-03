@@ -22,5 +22,11 @@ SOFTWARE.
 
 ---
 
-The dataset files (calisol23.csv, calisolsmile.csv) are derived from
-CALiSol-23 (DOI: 10.1038/s41597-024-03575-8), distributed under CC BY 4.0.
+The CALiSol-23 dataset is NOT redistributed in this repository. Users are
+expected to download it from the original publisher; see `data/README.md`
+for instructions. Upstream license: CC BY 4.0
+(DOI: 10.1038/s41597-024-03575-8).
+
+Files in `results/` (per-sample CSVs, reasoning JSONLs) contain values
+*derived* from CALiSol-23 — these are released under MIT alongside the
+code, while remaining attributable to the upstream dataset under CC BY.
