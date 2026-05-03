@@ -32,27 +32,26 @@ Full numbers, per-sample CSVs, and reasoning JSONLs are committed in this repo.
 cp .env.example .env
 # Edit .env to add your DEEPSEEK_API_KEY (get one at https://platform.deepseek.com)
 
-pip install openai pandas numpy scikit-learn scipy tqdm
+pip install -r requirements.txt
 
 # 2. Sanity-check the API connection
-python test_deepseek_api.py
+python tests/test_deepseek_api.py
 
 # 3. Inspect a sample prompt (no API call)
-python icl_experiment.py --csv calisol23.csv --dry_run
+python icl_experiment.py --dry_run
 
 # 4. Run a small batch (≈ 30 minutes for n=20)
 python icl_experiment.py \
-    --csv calisol23.csv \
     --n_shot 8 --n_test 20 \
     --selector similarity \
     --max_tokens 32768 \
-    --output my_run.json
+    --output results/my_run.json
 
 # 5. Mine the reasoning traces for patterns
-python analyze_traces.py my_run_traces.jsonl
+python analyze_traces.py results/my_run_traces.jsonl
 
 # 6. Fit + validate the σ-proxy
-python fit_uncertainty_proxy.py my_run_traces.jsonl
+python fit_uncertainty_proxy.py results/my_run_traces.jsonl
 ```
 
 > **Reasoning model gotcha.** `deepseek-v4-flash` consumes 5–18 k completion tokens *per query* on hidden reasoning before emitting the final number. The original Ramos-et-al-style script uses `max_tokens=16` — that produces empty `content` and 0% parse rate on a reasoning model. Default in this repo is **32768**, which gives ≥ 99% parse on this dataset.
@@ -67,26 +66,32 @@ ICL-Electrolyte/
 ├── ARTICLE.md                      ← Zhihu-style narrative writeup (Chinese)
 ├── RESULTS.md                      ← detailed experiment log
 ├── LICENSE                         ← MIT (code) + CC-BY (CALiSol-23 data)
+├── requirements.txt                ← Python dependencies
 ├── .env.example                    ← copy to .env, fill DEEPSEEK_API_KEY
-
+│
 ├── icl_experiment.py               ← main runner (KNN + ICL inference, trace saving)
 ├── analyze_traces.py               ← regex-based pattern miner over reasoning_content
 ├── fit_uncertainty_proxy.py        ← σ-proxy regression + LOO CV
 ├── bo_loop.py                      ← BO scaffolding (random / greedy-KNN / UCB-KNN strategies, ICL stub)
-├── test_deepseek_api.py            ← single-call connectivity test
-├── test_outlier_prompt.py          ← single-point study: outlier-permission prompt fix
-
-├── calisol23.csv                   ← cleaned dataset (CC BY)
-├── calisolsmile.csv                ← SMILES for salts/solvents
-├── icl_results_similarity.json     ← aggregate metrics (similarity, n=50, 32k tok)
-├── icl_results_similarity_predictions.csv
-├── icl_results_random.json         ← aggregate metrics (random, n=50)
-├── icl_results_random_predictions.csv
-├── icl_traces_similarity50_traces.jsonl   ← 50 full reasoning traces
-├── icl_traces_similarity50_predictions.csv
-├── icl_traces_similarity_traces.jsonl     ← 20 traces (smaller earlier batch)
-├── outlier_prompt_test.json        ← v1 vs v2 prompt comparison on idx=9
-└── uncertainty_proxy_features.csv  ← per-sample features + LOO σ-proxy predictions
+│
+├── data/
+│   ├── calisol23.csv               ← cleaned dataset (CC BY)
+│   └── calisolsmile.csv            ← SMILES for salts/solvents
+│
+├── tests/
+│   ├── test_deepseek_api.py        ← single-call connectivity test
+│   └── test_outlier_prompt.py      ← single-point study: outlier-permission prompt fix
+│
+└── results/
+    ├── icl_results_similarity.json         ← aggregate metrics (similarity, n=50, 32k tok)
+    ├── icl_results_similarity_predictions.csv
+    ├── icl_results_random.json             ← aggregate metrics (random, n=50)
+    ├── icl_results_random_predictions.csv
+    ├── icl_traces_similarity50_traces.jsonl   ← 50 full reasoning traces
+    ├── icl_traces_similarity50_predictions.csv
+    ├── icl_traces_similarity_traces.jsonl     ← 20 traces (smaller earlier batch)
+    ├── outlier_prompt_test.json            ← v1 vs v2 prompt comparison on idx=9
+    └── uncertainty_proxy_features.csv      ← per-sample features + LOO σ-proxy predictions
 ```
 
 The `icl_results_*.json` aggregates are tiny; the `_traces.jsonl` files (≈ 1 MB at n=50) carry the full chain-of-thought per query — these are the heart of the interpretability analysis.
@@ -104,7 +109,7 @@ The Open TODOs section in `RESULTS.md` carries the full follow-up list.
 
 ## Reproducibility
 
-All experiments use `seed=42` for the train/test split and the stratified holdout. Generation is deterministic (`temperature=0`), so per-sample predictions are exactly reproducible given the same prompt and model snapshot. The `icl_traces_*_traces.jsonl` files include the prompts, the predictions, and the reasoning traces — enough to re-derive every number in `RESULTS.md` without making any new API call.
+All experiments use `seed=42` for the train/test split and the stratified holdout. Generation is deterministic (`temperature=0`), so per-sample predictions are exactly reproducible given the same prompt and model snapshot. The `results/icl_traces_*_traces.jsonl` files include the prompts, the predictions, and the reasoning traces — enough to re-derive every number in `RESULTS.md` without making any new API call.
 
 ---
 

@@ -76,7 +76,7 @@ def loo_evaluate(model_factory, X: np.ndarray, y: np.ndarray, name: str):
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else "icl_traces_similarity_traces.jsonl"
+    path = sys.argv[1] if len(sys.argv) > 1 else "results/icl_traces_similarity50_traces.jsonl"
     with open(path) as f:
         traces = [json.loads(line) for line in f if line.strip()]
 
@@ -204,8 +204,9 @@ def main():
     print(out.round(3).to_string())
     print()
 
-    df.to_csv("uncertainty_proxy_features.csv", index=False)
-    print("Per-sample features + LOO predictions saved to uncertainty_proxy_features.csv")
+    out_path = "results/uncertainty_proxy_features.csv"
+    df.to_csv(out_path, index=False)
+    print(f"Per-sample features + LOO predictions saved to {out_path}")
 
 
 if __name__ == "__main__":

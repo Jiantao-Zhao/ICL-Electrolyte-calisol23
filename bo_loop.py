@@ -292,7 +292,7 @@ def run_bo(strategy: Strategy, context_df: pd.DataFrame, holdout_df: pd.DataFram
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--csv",        default="calisol23.csv")
+    parser.add_argument("--csv",        default="data/calisol23.csv")
     parser.add_argument("--strategy",   choices=list(STRATEGIES.keys()), required=True)
     parser.add_argument("--holdout",    type=int, default=50)
     parser.add_argument("--seed_n",     type=int, default=10,

@@ -26,7 +26,7 @@ def load_dotenv_if_present(path: str = ".env") -> None:
 
 
 def main() -> int:
-    load_dotenv_if_present(os.path.join(os.path.dirname(__file__), ".env"))
+    load_dotenv_if_present(os.path.join(os.path.dirname(__file__), "..", ".env"))
 
     api_key = os.environ.get("DEEPSEEK_API_KEY")
     model = os.environ.get("DEEPSEEK_MODEL")

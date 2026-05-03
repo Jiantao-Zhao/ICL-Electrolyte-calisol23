@@ -320,7 +320,7 @@ def evaluate(y_true: np.ndarray, y_pred: np.ndarray, name: str):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--csv",      default="calisol23.csv")
+    parser.add_argument("--csv",      default="data/calisol23.csv")
     parser.add_argument("--api_key",  default=os.getenv("DEEPSEEK_API_KEY", ""))
     parser.add_argument("--model",    default=DEFAULT_MODEL)
     parser.add_argument("--n_shot",   type=int, default=8)
@@ -329,7 +329,7 @@ def main():
     parser.add_argument("--selector", choices=["random", "similarity"], default="similarity")
     parser.add_argument("--test_size",type=float, default=0.1)
     parser.add_argument("--seed",     type=int, default=42)
-    parser.add_argument("--output",   default="icl_results.json")
+    parser.add_argument("--output",   default="results/icl_results.json")
     parser.add_argument("--max_tokens", type=int, default=DEFAULT_MAX_TOKENS,
                         help="Max completion tokens (must cover hidden reasoning trace)")
     parser.add_argument("--dry_run",  action="store_true",

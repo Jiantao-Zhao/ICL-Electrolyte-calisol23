@@ -17,7 +17,7 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from icl_experiment import (
     DEEPSEEK_BASE_URL,
     SimilaritySelector,
@@ -50,7 +50,7 @@ def build_prompt_v2(examples, query):
 
 
 def main():
-    df = load_data("calisol23.csv")
+    df = load_data("data/calisol23.csv")
     train_df, test_df = train_test_split(df, test_size=0.1, random_state=42)
     train_df, test_df = train_df.reset_index(drop=True), test_df.reset_index(drop=True)
     test_df = test_df.sample(n=50, random_state=42).reset_index(drop=True)
@@ -102,9 +102,10 @@ def main():
         "meta_v2": meta,
         "prompt_v2": prompt_v2,
     }
-    with open("outlier_prompt_test.json", "w") as f:
+    out_path = "results/outlier_prompt_test.json"
+    with open(out_path, "w") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
-    print(f"\nFull trace saved to outlier_prompt_test.json")
+    print(f"\nFull trace saved to {out_path}")
 
 
 if __name__ == "__main__":

@@ -141,11 +141,11 @@ A simple linear regression on these four features (fitted on labeled traces) cou
 |---|---|
 | `icl_experiment.py` | Main runner. Saves aggregate JSON + per-sample CSV + reasoning JSONL. |
 | `analyze_traces.py` | Pattern miner (regex-based feature extraction + error stratification). |
-| `icl_results_similarity.json` | Aggregate metrics, similarity selector, n=50, 32k tokens. |
-| `icl_results_similarity_predictions.csv` | Per-sample predictions (idx, true_k, pred_k, tokens). |
-| `icl_results_random.json` | Aggregate, random selector. **Currently being patched.** |
-| `icl_traces_similarity_traces.jsonl` | 20 full reasoning traces with `reasoning_content`. |
-| `icl_results_similarity_traces.jsonl` | (Will exist after a future similarity rerun with traces enabled.) |
+| `results/icl_results_similarity.json` | Aggregate metrics, similarity selector, n=50, 32k tokens. |
+| `results/icl_results_similarity_predictions.csv` | Per-sample predictions (idx, true_k, pred_k, tokens). |
+| `results/icl_results_random.json` | Aggregate, random selector, n=50, 32k tokens. |
+| `results/icl_traces_similarity_traces.jsonl` | 20 full reasoning traces (early batch) with `reasoning_content`. |
+| `results/icl_traces_similarity50_traces.jsonl` | 50 full reasoning traces (later batch) — primary dataset for trace mining. |
 
 ---
 

@@ -92,11 +92,14 @@ The query has `?` in place of the target value. The LLM replies with a single fl
 ```
 ICL-Electrolyte/
 ├── CLAUDE.md                  ← this file
-├── calisol23.csv              ← CALiSol-23 dataset (13,825 rows, CC BY)
-├── calisolsmile.csv           ← SMILES for salts & solvents
+├── README.md                  ← public-facing entry point
+├── ARTICLE.md                 ← Zhihu-style narrative writeup
+├── RESULTS.md                 ← experiment log
 ├── icl_experiment.py          ← main experiment script (see below)
-├── icl_results.json           ← latest run results
-└── bayesian-optimization-of-catalysis-with-in-context-learning.pdf
+├── analyze_traces.py, fit_uncertainty_proxy.py, bo_loop.py
+├── data/                      ← calisol23.csv, calisolsmile.csv
+├── tests/                     ← test_deepseek_api.py, test_outlier_prompt.py
+└── results/                   ← *.json, *.csv, *.jsonl outputs
 ```
 
 ---
@@ -112,13 +115,13 @@ pip install openai pandas numpy scikit-learn tqdm
 ### Dry run (inspect prompt, no API call)
 
 ```bash
-python icl_experiment.py --csv calisol23.csv --dry_run
+python icl_experiment.py --dry_run
 ```
 
 ### KNN baseline only
 
 ```bash
-python icl_experiment.py --csv calisol23.csv --n_test 200
+python icl_experiment.py --n_test 200
 ```
 
 ### Full ICL experiment
@@ -127,13 +130,12 @@ python icl_experiment.py --csv calisol23.csv --n_test 200
 export DEEPSEEK_API_KEY=sk-...
 
 python icl_experiment.py \
-  --csv calisol23.csv \
   --api_key $DEEPSEEK_API_KEY \
-  --model deepseek-chat \
   --n_shot 8 \
   --n_test 200 \
   --selector similarity \
-  --output icl_results.json
+  --max_tokens 32768 \
+  --output results/icl_results.json
 ```
 
 ### Key CLI arguments

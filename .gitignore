@@ -25,3 +25,13 @@ venv/
 # Large binary artefacts that should not be in git
 # (the dataset CSVs are CC BY and small enough to keep; see README)
 *.pdf
+
+# Local user-generated experiment outputs
+# (committed results in results/ are the canonical reference set; new runs
+# go elsewhere by default — uncomment the next line to ignore everything new)
+# results/local_*
+/tmp/
+
+# OS junk
+Thumbs.db
+.DS_Store?
