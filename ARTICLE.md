@@ -24,20 +24,7 @@
 
 照着 BO-ICL 论文的 reference 代码写完第一版，跑了一下：**预测全部为空**。
 
-排查后才反应过来——`deepseek-v4-flash` 是一个"会想"的模型，它在给出最终答案前，会先生成一段隐式的 `reasoning_content`（思维链）。这段内容**和最终答案共享同一个 `max_tokens` 预算**。
-
-我们做了一组对比实验：
-
-| max_tokens | Parse rate |
-|---|---|
-| 16 (原版默认) | **0%** |
-| 512 | 0% |
-| 2048 | 0% |
-| 8192 | 40% |
-| 16384 | 92% |
-| **32768** | **100%** |
-
-仔细一看 trace，模型为了预测一个数字，平均要写 **5,000–18,000 个 completion token** 在做物理推理。比如它会拿到 8 个邻居样本后，**自动写出 Arrhenius 方程**，提取斜率拟合 Ea，再外推到目标温度——这一过程要跑几千 token。如果 budget 太小，思维链没写完答案就被截断了，吐空字符串。
+排查后才反应过来——`deepseek-v4-flash` 是一个"会想"的模型，它在给出最终答案前会先生成一段隐式的 `reasoning_content`（思维链），**这段内容和最终答案共享同一个 `max_tokens` 预算**。我们逐档加大预算测试，发现要到 **32768 tokens 才能稳定达到 100% parse rate**：模型为了预测一个数字平均要写 5,000–18,000 个 completion token 在做物理推理（比如拿到 8 个邻居样本后自动写 Arrhenius 方程、拟合 Ea、外推到目标温度），budget 太小思维链就在中途被截断、吐空字符串。
 
 **这是给所有用 reasoning model 做工程的人的提醒：默认 token 预算要按"几万"起步，不是几十几百。**
 
@@ -76,7 +63,7 @@ Query: 0.76 mol/kg LiBF4 at 243.2 K
 
 ---
 
-## 四、最反直觉的发现：把 selector 换成随机后，ICL 比 KNN 还烂
+## 四、把 selector 换成随机后，ICL 比 KNN 还烂
 
 第三行 random ablation 才是真正有意思的——我们把"选 8 个最近邻"换成"从训练集里随机抽 8 个"，其它一切不变。
 
@@ -102,7 +89,7 @@ R² 从 **0.948 直接掉到 0.489**，比 KNN baseline 的 0.866 还低一截�
 
 ---
 
-## 五、第二个意外发现：可解释性可以从思维链里挖出来
+## 五、可解释性可以从思维链里挖出来
 
 既然 reasoning_content 是模型免费送的，**为什么不把它当数据看？**
 
@@ -141,7 +128,7 @@ R² 从 **0.948 直接掉到 0.489**，比 KNN baseline 的 0.866 还低一截�
 
 ---
 
-## 六、最爽的一个 prompt 实验：误差 1.82 → 0.021，降了 87 倍
+## 六、一个 prompt 实验：误差 1.82 → 0.021，降了 87 倍
 
 挑一个最差的 trace 看看模型怎么走偏的：
 
@@ -255,7 +242,7 @@ Header v2 的成功（误差降 87×）是因为模型本来就有判断离群�
 reasoning_content 当成可分析的"模型自我描述"非常诱人——免费、信号丰富。但脆弱性来自两点：
 
 - **Regex 是非常初级的特征工程**：模型换个表达方式就抓不到
-- **CoT 不一定忠实**（Anthropic / MATS 一系列论文已经证明 CoT 可能是事后合理化）
+- **CoT 不一定忠实**：已有工作表明 chain-of-thought 可以是事后合理化而非真实计算路径（见参考文献 [3, 4]）
 
 要用思维链当 quantitative 信号，**至少要做以下两件事**：换个便宜的 LLM 给每条 trace 自动打结构化标签（脱离 regex 脆弱性）；在大样本上验证（不是 n=20，而是 n>=100），避免小样本 fluke。
 
@@ -302,10 +289,17 @@ reasoning_content 当成可分析的"模型自我描述"非常诱人——免费
 
 **致谢**
 
-- 数据集 CALiSol-23（Sci. Data 2024，CC BY 4.0）
-- 启发论文 BO-ICL by Ramos et al.（ACS Cent. Sci. 2026）
-- DeepSeek-V4-Flash（API 真的便宜，跑这个项目花了不到 5 美元）
-- Claude Code（co-author for the code)
+代码部分由 Claude Code 协助完成；数据由 CALiSol-23 项目以 CC BY 4.0 授权公开；推理调用通过 DeepSeek API 完成（整个项目 API 花费 < 5 美元）。
+
+**参考文献**
+
+[1] Ramos, M. C.; Michtavy, S. S.; White, A. D.; Porosoff, M. D. *Bayesian Optimization of Catalysis with In-Context Learning*. ACS Central Science (2026). DOI: [10.1021/acscentsci.5c02418](https://doi.org/10.1021/acscentsci.5c02418). 代码: https://github.com/ur-whitelab/BO-ICL
+
+[2] *CALiSol-23: Experimental electrolyte conductivity data for various Li-salts and solvent combinations*. Scientific Data (2024). DOI: [10.1038/s41597-024-03575-8](https://doi.org/10.1038/s41597-024-03575-8). License: CC BY 4.0.
+
+[3] Lanham, T.; Chen, A.; Radhakrishnan, A.; et al. *Measuring Faithfulness in Chain-of-Thought Reasoning*. arXiv:2307.13702 (2023). https://arxiv.org/abs/2307.13702
+
+[4] Turpin, M.; Michael, J.; Perez, E.; Bowman, S. R. *Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting*. NeurIPS (2023). arXiv:2305.04388. https://arxiv.org/abs/2305.04388
 
 **License**: 代码 MIT，数据 CC BY 4.0（沿用上游）。  
 **仓库**: https://github.com/[your-username]/ICL-Electrolyte
